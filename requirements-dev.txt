@@ -1,0 +1,3 @@
+# CI / local test deps only. The TCO engine and guards are stdlib-only; the workload venvs are built by setup.sh.
+pytest==9.2.0
+ruff==0.17.6

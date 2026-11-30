@@ -133,7 +133,7 @@ class MemoryStress:
         Uses the two SMALLEST models present, because the question is co-residency
         and footprint, not which model is fastest.
         """
-        from .llm_inference import LLMInference, _local_path, smallest_local_model
+        from .llm_inference import LLMInference, _local_path
         from .mem_guard import params_b
 
         metrics = BenchmarkMetrics("Dual Model Serving", precision)
@@ -144,7 +144,7 @@ class MemoryStress:
             from pathlib import Path as _P
             try:
                 cfg = json.loads(
-                    (_P.home() / "gb10-demo" / "config" / "model-lists.json").read_text())
+                    (_P(__file__).resolve().parents[2] / "config" / "model-lists.json").read_text())
                 present = [m for m in (cfg.get("llm") or []) if _local_path(m) != m]
             except Exception:
                 present = []

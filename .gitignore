@@ -2,7 +2,9 @@
 # models/ ~368 GB of HF weights — re-pull via scripts/model-downloader.py
 # env/    ~24 GB of venvs — rebuild via setup.sh
 models/
+models
 env/
+env
 venvs/
 logs/
 *.log

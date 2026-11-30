@@ -22,17 +22,14 @@ from helpers import (
     BenchmarkMetrics,
     MemoryStress,
     bottleneck_badge_html,
-    BOTTLENECK_COLORS,
-    get_gpu_stats,
 )
-from helpers.mem_guard import check_precisions, estimate_model_gb, GB10_USABLE_GB, GB10_RESERVE_GB
+from helpers.mem_guard import check_precisions, estimate_model_gb, GB10_USABLE_GB
 from helpers.benchmark_utils import free_cuda_memory
 from helpers.vllm_reference import best_anchor as _vllm_measured
 from helpers.tco_engine import (
     benchmarkable_catalog_names,
-    DELL_SYSTEMS, DEFAULT_SYSTEMS, MODEL_CATALOG, calculate_tco, best_fit_systems, format_usd,
-    model_memory_gb, GB10_BW_GBS, assign_ratings, RATING_COLORS, RATING_ORDER,
-    MC_PATH_PRESETS, MC_BW_EFF, calculate_tco_montecarlo,
+    DELL_SYSTEMS, DEFAULT_SYSTEMS, MODEL_CATALOG, calculate_tco, format_usd,
+    model_memory_gb, GB10_BW_GBS, assign_ratings, RATING_COLORS, MC_PATH_PRESETS, calculate_tco_montecarlo,
     supported_precisions, native_precision, model_detail_lines,
     session_footprint,
     workforce_demand, WORKFORCE_DEFAULTS,
@@ -417,13 +414,13 @@ def _llm_catalog_ids() -> list[str]:
     """HF ids from config/model-lists.json that resolve on disk, smallest-first."""
     try:
         ids = json.loads(
-            (Path.home() / "gb10-demo" / "config" / "model-lists.json").read_text()
+            (Path(__file__).resolve().parent.parent / "config" / "model-lists.json").read_text()
         ).get("llm", [])
     except Exception:
         return []
     return [m for m in ids if _local_path(m) != m]
 
-models_dir = Path.home() / "gb10-demo" / "models"
+models_dir = Path(__file__).resolve().parent.parent / "models"
 _incompat: dict[str, str] = {}   # precision -> reason; Not-Compatible, never run
 
 if scenario in ("Quick Inference", "Long Context", "Batch Throughput", "Batch Limit Sweep"):
@@ -437,7 +434,7 @@ if scenario in ("Quick Inference", "Long Context", "Batch Throughput", "Batch Li
     # weakest axis. Retired 2026-11-05: TinyLlama-1.1B, Mistral-7B-v0.1,
     # Mixtral-8x7B, Qwen2.5-32B (see docs/CATALOG-2026.md).
     _llm_candidates = json.loads(
-        (Path.home() / "gb10-demo" / "config" / "model-lists.json").read_text()
+        (Path(__file__).resolve().parent.parent / "config" / "model-lists.json").read_text()
     ).get("llm", [])
     # Only offer what is actually on disk. Without this a half-downloaded or
     # retired entry makes from_pretrained() fall back to the HF id and pull
@@ -604,7 +601,7 @@ elif scenario == "Vision Throughput":
     from helpers.vision_inference import _local_path as _vpath
     try:
         _vcat = json.loads(
-            (Path.home() / "gb10-demo" / "config" / "model-lists.json").read_text()
+            (Path(__file__).resolve().parent.parent / "config" / "model-lists.json").read_text()
         )
     except Exception:
         _vcat = {}
@@ -1016,7 +1013,7 @@ with tab_benchmark:
                         if inf.load_model():
                             if getattr(inf, "is_vlm", False):
                                 from PIL import Image
-                                _fx = (Path.home() / "gb10-demo" / "webui" / "assets"
+                                _fx = (Path(__file__).resolve().parents[1] / "webui" / "assets"
                                        / "fixture-chart.png")
                                 _img = Image.open(_fx).convert("RGB") if _fx.exists() else None
                                 if _img is None:
@@ -1800,7 +1797,7 @@ with tab_results:
             "Model Fit":              _fit_status,
             "Scale Eff.":             f"{_scale_eff_pct:.0f}%",
             "Node Size":              f"×{_gpus_per_node}" if _gpus_per_node > 1 else "1 GPU",
-            f"Nodes (1000×)":         f"{_nodes_needed:,}" if _nodes_needed else "—",
+            "Nodes (1000×)":         f"{_nodes_needed:,}" if _nodes_needed else "—",
             "Total GPUs":             f"{_total_gpus:,}" if _total_gpus else "—",
             "Total CapEx":            f"${_total_hw:,.0f}" if _total_hw else "—",
             f"$/M{_tput_label}":      f"${_cpm:.4f}" if _cpm else "—",
@@ -1870,8 +1867,6 @@ with tab_results:
         tps   = best_m.business_output.get("tokens_per_sec", best_m.tokens_per_sec) or 0
         ips   = best_m.business_output.get("images_per_sec", 0) or 0
         mem   = best_m.peak_memory_mb / 1024
-        prec  = best_m.precision
-        model = model_name.split("/")[-1]
 
         if scenario in ("Quick Inference", "Long Context"):
             return {

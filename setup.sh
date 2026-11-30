@@ -5,7 +5,7 @@ set -euo pipefail
 # Installs cuDNN 9.x, TensorRT 10.x, creates isolated venvs, initializes model downloads
 # Safe to run multiple times (idempotent with state tracking)
 
-PROJECT_DIR="${HOME}/gb10-demo"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_FILE="${PROJECT_DIR}/.setup-state"
 LOG_FILE="${PROJECT_DIR}/logs/setup.log"
 

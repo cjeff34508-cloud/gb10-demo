@@ -1,5 +1,9 @@
 # Dell Pro Max GB10 Demo Suite
 
+[![CI](https://github.com/cjeff34508-cloud/gb10-demo/actions/workflows/ci.yml/badge.svg)](../../actions)
+
+![Benchmark configuration](docs/screens/benchmark-config.png)
+
 A sales-demo benchmark suite for the **Dell Pro Max GB10** (Grace-Blackwell, aarch64,
 sm_121). It benchmarks LLM / VLM / CNN / HPC workloads across precisions and surfaces
 **business-relevant output** — bottleneck classification, TCO, and hardware-fit
@@ -10,6 +14,23 @@ modality.
 > anything about *how* the engine or the guards behave lives there, and
 > [`docs/CATALOG-2026.md`](docs/CATALOG-2026.md) is the append-only log of every model
 > tried and why it was kept or dropped. Read that before re-litigating a model choice.
+
+## Why this exists: the sizing conversation
+
+Every AI infrastructure conversation hits the same question: *"which hardware, how many, and what does
+it cost per token?"* Most answers are spec-sheet arithmetic. This suite answers with **measurements
+taken on the box**, projects them onto the Dell PowerEdge XE line with stated uncertainty bands, and
+**refuses to show a number it can't stand behind.**
+
+| What a customer needs to hear | How the suite earns it |
+|---|---|
+| Real throughput, not peak TFLOPS | Load / prefill / decode timed separately, per precision, per model |
+| Multi-user serving, not single-stream | vLLM concurrency sweeps captured on the GB10: Qwen2.5-7B goes **13.1 → 399.5 tok/s aggregate at 32 users**, 0 failures |
+| What precision really buys | `nvidia/Qwen3-8B-NVFP4`: **38.8 tok/s** on vLLM (real FP4 tensor cores) vs **5.99** through HF, which decompresses to BF16. Both shown, labelled |
+| Which Dell platform, how many | TCO engine over **79 Dell system configs, 20 GPU specs, 45 models**: KV-cache geometry, bandwidth contention, fleet overhead, $/MTok |
+| Can I trust the projection? | **25 invariants in CI**, including KV/token reproducing two on-box measurements (48.0 and 10.0 KiB/tok), a leave-one-out predictor backtest (worst error 27%), and DeepSeek-R1 FP4 on GB300 NVL72 landing within **1.2%** of the published max-interactivity point |
+| No garbage benchmarks | Checkpoints that load "successfully" and then emit garbage (int4, block-FP8, ModelOpt on this stack) are refused **before** loading |
+| Cloud vs on-prem | Hosted-API comparison with every rate flagged `verified`, and a banner stating the stance is on-prem-favouring |
 
 ## Highlights
 
@@ -69,7 +90,7 @@ ModelOpt and refused. The image+prompt→text path is implemented and unreachabl
 | `webui/data/` | **Measurement results, not config.** `vllm_reference.json` + `hf_anchors.json` are the only source of per-model `$/MTok`. |
 | `webui/assets/` | `fixture-chart.png` + `.truth.json` — a chart with known values, so a vision model's answer can be checked rather than assumed. Generated; don't hand-edit. |
 | `bin/` | Runnable checkers (`check_vlm.py`). |
-| `scripts/` | `model-downloader.py`, `smoke_tco_capacity.py` (12 assertions), the measurement capture scripts, and `convert_nvfp4_to_ct.py`. |
+| `scripts/` | `model-downloader.py`, `smoke_tco_capacity.py` (25 assertions), the measurement capture scripts, and `convert_nvfp4_to_ct.py`. |
 | `docs/` | `CATALOG-2026.md`, the append-only decision log. |
 | `workloads/` | Mostly empty — only `llm/simple_inference.py` exists. |
 
@@ -103,9 +124,13 @@ source env/<workload>/bin/activate     # hpc | llm | vlm | cnn
 
 Verify a change before trusting it:
 ```bash
-env/llm/bin/python scripts/smoke_tco_capacity.py   # 12 assertions on the capacity model
+pip install -r requirements-dev.txt && pytest      # TCO invariants + quant guard; CPU-only, runs in CI
+python scripts/smoke_tco_capacity.py               # the same 25 assertions, human-readable report
 env/llm/bin/python bin/check_vlm.py --no-gpu       # vision-track invariants
 ```
+
+The TCO engine, memory guard and quantization guard are pure Python, and `helpers/` resolves its
+GPU-dependent exports lazily, so the engine imports (and is tested) without torch.
 
 ## Notes
 

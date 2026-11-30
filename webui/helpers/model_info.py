@@ -411,7 +411,7 @@ def checkpoint_quant_fingerprint(model_name: str) -> tuple[str | None, str | Non
         return _read(_direct / "config.json") or (None, None)
 
     slug = (model_name or "").replace("/", "--")
-    base = Path.home() / "gb10-demo" / "models"
+    base = Path(__file__).resolve().parents[2] / "models"   # <repo>/models
     for sub in ("llm-models", "vlm-models", "narrator-models", "cnn-models"):
         cfg = base / sub / slug / "config.json"
         if not cfg.exists():

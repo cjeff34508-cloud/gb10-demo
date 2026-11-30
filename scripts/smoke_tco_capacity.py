@@ -748,7 +748,7 @@ def a22_reproduces_published_curve(report):
     pairwise slopes run 0.60-0.82), so the gate is 20%.
     """
     from helpers.vllm_reference import validation_rows, NVL72_REFERENCE
-    from helpers.tco_engine import (DELL_SYSTEMS, _CONTENTION_FREE_SESSIONS_PER_GPU,
+    from helpers.tco_engine import (_CONTENTION_FREE_SESSIONS_PER_GPU,
                                     _SPAN_BW_SHARE_EXP)
     from helpers.vllm_reference import predicted_on_platform
     v = validation_rows()

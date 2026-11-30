@@ -17,7 +17,6 @@ KV-cache scales (k_scale/v_scale) are dropped for now (FP8 KV cache disabled)
 to keep this first correctness pass simple.
 """
 import json
-import sys
 from pathlib import Path
 
 import torch
@@ -26,10 +25,10 @@ from safetensors.torch import save_file
 
 import argparse
 
-_ROOT = Path.home() / "gb10-demo"
+_ROOT = Path(__file__).resolve().parents[1]
 _ap = argparse.ArgumentParser(description=__doc__)
 _ap.add_argument("--src", required=True,
-                 help="ModelOpt checkpoint dir (absolute, or relative to ~/gb10-demo)")
+                 help="ModelOpt checkpoint dir (absolute, or relative to the repo root)")
 _ap.add_argument("--dst", required=True, help="output dir for the converted checkpoint")
 _a = _ap.parse_args()
 

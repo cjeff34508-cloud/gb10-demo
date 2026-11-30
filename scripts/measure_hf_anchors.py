@@ -12,17 +12,19 @@ This runs each HF-runnable model once, times a real generation, and writes
 webui/data/hf_anchors.json. One model resident at a time, same guards as the
 Benchmark tab, page cache released after each load.
 """
-import json, sys, time
+import json
+import sys
+import time
 from pathlib import Path
 
-ROOT = Path.home() / "gb10-demo"
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "webui"))
 OUT = ROOT / "webui" / "data" / "hf_anchors.json"
 PROMPT = "Explain in two sentences why memory bandwidth limits LLM decode speed."
 NEW_TOKENS = 96
 
 from helpers.llm_inference import LLMInference          # noqa: E402
-from helpers.tco_engine import BENCHMARKABLE, native_precision  # noqa: E402
+from helpers.tco_engine import BENCHMARKABLE  # noqa: E402
 from helpers.benchmark_utils import free_cuda_memory    # noqa: E402
 
 def precision_for(hf_id: str) -> str:

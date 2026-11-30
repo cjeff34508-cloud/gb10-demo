@@ -10,7 +10,6 @@ from functools import wraps
 from typing import Dict, Tuple, Any, Optional, List
 
 import torch
-import psutil
 
 
 def free_cuda_memory() -> None:

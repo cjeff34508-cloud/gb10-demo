@@ -1,4 +1,4 @@
-from transformers import AutoTokenizer, AutoModel
+from transformers import AutoModel
 import torch
 
 # Load a small model that's already downloaded

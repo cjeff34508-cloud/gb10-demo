@@ -11,10 +11,12 @@ currently pinned in tco_engine.py. Does NOT edit the engine — assertion 5 boun
 the exponent, and a calibration constant should move only with its reasoning
 recorded.
 """
-import json, math, re
+import json
+import math
+import re
 from pathlib import Path
 
-ROOT = Path.home() / "gb10-demo"
+ROOT = Path(__file__).resolve().parent.parent
 ref = json.loads((ROOT / "webui" / "data" / "vllm_reference.json").read_text())
 src = (ROOT / "webui" / "helpers" / "tco_engine.py").read_text()
 cur = float(re.search(r"_BATCH_BW_SHARE_EXP\s*=\s*([\d.]+)", src).group(1))
