@@ -98,7 +98,7 @@ for i, ((label, val), col) in enumerate(zip(DATA.items(), COLORS)):
         pw = d.textlength(part, font=f_lbl)
         d.text((cx - pw / 2, H - PAD_B + 8 + j * 17), part, fill="black", font=f_lbl)
 
-out = Path.home() / "gb10-demo" / "webui" / "assets" / "fixture-chart.png"
+out = Path(__file__).resolve().parent.parent / "webui" / "assets" / "fixture-chart.png"
 out.parent.mkdir(parents=True, exist_ok=True)
 img.save(out)
 

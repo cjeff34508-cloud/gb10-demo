@@ -1,0 +1,18 @@
+[project]
+name = "gb10-demo"
+version = "1.0.0"
+description = "Benchmark + TCO suite for the Dell Pro Max GB10: measured workloads, honest precision, Dell hardware sizing"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["env", "models", "docs", "context"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501", "E731", "B008", "B904", "E402", "E701", "E702", "E741", "B905", "B007", "B023"]

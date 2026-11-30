@@ -4,7 +4,6 @@ import gc
 import json
 import time
 from pathlib import Path
-from typing import Optional
 import torch
 from transformers import AutoModel, AutoProcessor
 
@@ -17,11 +16,11 @@ from .benchmark_utils import (
 from .mem_guard import fits_in_memory, GB10_USABLE_GB, GB10_RESERVE_GB
 from .model_info import precision_compatible
 
-_VLM_DIR = Path.home() / "gb10-demo" / "models" / "vlm-models"
-_CNN_DIR = Path.home() / "gb10-demo" / "models" / "cnn-models"
+_VLM_DIR = Path(__file__).resolve().parents[2] / "models" / "vlm-models"
+_CNN_DIR = Path(__file__).resolve().parents[2] / "models" / "cnn-models"
 # A true vision-LANGUAGE model may live with the LLMs (gb10-markets' Qwen3.6-35B
 # is natively a VLM and is symlinked there), so the search includes that dir.
-_LLM_DIR = Path.home() / "gb10-demo" / "models" / "llm-models"
+_LLM_DIR = Path(__file__).resolve().parents[2] / "models" / "llm-models"
 
 
 def _local_path(model_name: str) -> str:

@@ -1,10 +1,8 @@
 """HPC compute benchmarking helper — with workload-phase and bottleneck tagging."""
 
-from typing import Tuple
 import time
 
 import torch
-import numpy as np
 
 from .benchmark_utils import (
     BenchmarkMetrics, get_gpu_peak_memory_mb, get_total_vram_mb, free_cuda_memory,
@@ -76,7 +74,7 @@ class HPCBenchmark:
                 if torch.cuda.is_available():
                     torch.cuda.synchronize()
                 start = time.perf_counter()
-                c = torch.matmul(a, b)
+                c = torch.matmul(a, b)  # noqa: F841 — the timed operation
                 if torch.cuda.is_available():
                     torch.cuda.synchronize()
                 latencies.append((time.perf_counter() - start) * 1000)

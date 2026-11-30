@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$HOME/gb10-demo"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV_PATH="$PROJECT_DIR/env/llm"
 
 echo "======================================"
@@ -15,7 +15,7 @@ echo ""
 # Check if venv exists
 if [[ ! -f "$VENV_PATH/bin/activate" ]]; then
     echo "✗ Error: venv not found at $VENV_PATH"
-    echo "Please run: ~/gb10-demo/setup.sh first"
+    echo "Please run: $PROJECT_DIR/setup.sh first"
     exit 1
 fi
 

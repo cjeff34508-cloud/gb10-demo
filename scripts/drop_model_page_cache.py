@@ -11,12 +11,13 @@ Why this is needed: on this unified-memory box torch.cuda.mem_get_info() reports
 MemFree, not MemAvailable, so ~100 GB of reclaimable page cache left over from a
 large download looks like "no memory" to the benchmark's live-free guard.
 """
-import os, sys
+import os
+import sys
 from pathlib import Path
 
 EXT = {".safetensors", ".bin", ".pt", ".gguf"}
 _DEFAULT_ROOTS = [
-    Path.home() / "gb10-demo" / "models",
+    Path(__file__).resolve().parent.parent / "models",
     # the symlinked checkpoints live in sibling projects + the HF cache
     Path.home() / "gb10-markets" / "models" / "hf" / "hub",
     Path.home() / "gb10-nemotron" / "models" / "hf" / "hub",

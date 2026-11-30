@@ -12,10 +12,10 @@ from transformers import (
 )
 
 from .benchmark_utils import BenchmarkMetrics, get_gpu_peak_memory_mb, get_total_vram_mb
-from .mem_guard import fits_in_memory, estimate_model_gb, GB10_USABLE_GB, GB10_RESERVE_GB
+from .mem_guard import fits_in_memory, GB10_USABLE_GB, GB10_RESERVE_GB
 from .model_info import precision_compatible, designed_precision
 
-_MODELS_BASE = Path.home() / "gb10-demo" / "models"
+_MODELS_BASE = Path(__file__).resolve().parents[2] / "models"
 _MODELS_DIR  = _MODELS_BASE / "llm-models"
 # Search order for local checkpoints: benchmark LLMs, then the always-on
 # narrator dir (Qwen3.5-35B-A3B lives in narrator-models/).
@@ -187,7 +187,7 @@ def smallest_local_model(candidates: list[str] | None = None) -> str | None:
     if candidates is None:
         try:
             cfg = json.loads(
-                (_P.home() / "gb10-demo" / "config" / "model-lists.json").read_text())
+                (_P(__file__).resolve().parents[2] / "config" / "model-lists.json").read_text())
             candidates = cfg.get("llm") or []
         except Exception:
             return None
@@ -588,7 +588,7 @@ class LLMInference:
                     torch.cuda.synchronize()
                 t0 = time.perf_counter()
                 with torch.no_grad():
-                    out = self.model.generate(
+                    out = self.model.generate(  # noqa: F841 — timed; output unused
                         **inputs,
                         max_new_tokens=max_new,
                         do_sample=False,

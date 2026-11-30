@@ -26,7 +26,7 @@ except ImportError:
     sys.exit(1)
 
 # Configuration — all paths resolve to /dev/nvme0n1 (3.6 TB NVMe, system root)
-PROJECT_DIR = Path.home() / "gb10-demo"
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 CONFIG_FILE = PROJECT_DIR / "config" / "model-lists.json"
 LOG_FILE    = PROJECT_DIR / "logs" / "model-download.log"
 MODELS_DIR  = PROJECT_DIR / "models"   # on nvme0n1p2 → /

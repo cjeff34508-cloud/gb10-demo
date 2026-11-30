@@ -16,10 +16,12 @@ this repo drew (scripts/make_chart_fixture.py), so a claim about it is checkable
 
 Exit non-zero on any failure. 5-7 need the GPU; skip them with --no-gpu.
 """
-import argparse, json, sys
+import argparse
+import json
+import sys
 from pathlib import Path
 
-ROOT = Path.home() / "gb10-demo"
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "webui"))
 
 FIX = ROOT / "webui" / "assets" / "fixture-chart.png"

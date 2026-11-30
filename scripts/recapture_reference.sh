@@ -17,7 +17,7 @@
 #
 # One model at a time, through one-model-guard.sh. Takes the GPU for ~45 min.
 set -uo pipefail
-DEMO="$HOME/gb10-demo"
+export DEMO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="$DEMO/env/llm/bin/python"
 CAP="$DEMO/scripts/capture_vllm_reference.py"
 IMAGE="vllm/vllm-openai:v0.27.1"
@@ -127,9 +127,9 @@ fi
 
 echo "=== done: $ARMS_RUN/4 arms captured $(date -Is) ==="
 "$PY" - <<'PYEOF'
-import json
+import json, os
 from pathlib import Path
-p = Path.home()/"gb10-demo"/"webui"/"data"/"vllm_reference.json"
+p = Path(os.environ["DEMO"])/"webui"/"data"/"vllm_reference.json"
 d = json.loads(p.read_text())
 print(f"\ncaptures now in {p.name}:")
 for k, c in (d.get("captures") or {}).items():

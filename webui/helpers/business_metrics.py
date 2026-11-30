@@ -1,7 +1,7 @@
 """Derive business-relevant output from raw BenchmarkMetrics."""
 
 import torch
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 # Reference cost basis: H100 SXM5 on-demand ~$3.50/hr
 # Used to frame Dell Pro Max GB10 value — "what would this cost you on cloud?"
