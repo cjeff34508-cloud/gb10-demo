@@ -85,7 +85,7 @@ Everything else is a $/MTok or tok/s shift inside an unchanged recommendation.
 ## Guard
 
 `scripts/smoke_tco_capacity.py` was re-armed **before** this change (commit
-`cd4e43c`), because assertion 1 pins replicated output to the baseline within
+`2a763bb`), because assertion 1 pins replicated output to the baseline within
 1e-6 and would have gone red by construction, telling us nothing.
 
 Four relation-based assertions were added. Two were red before this change and
